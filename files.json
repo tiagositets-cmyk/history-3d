@@ -1,0 +1,16 @@
+[
+    {
+        "name":  "CFFFP_card_holder.gcode",
+        "format":  "GCODE",
+        "size":  "2,1 MB",
+        "type":  "file",
+        "url":  "./files/CFFFP_card_holder.gcode"
+    },
+    {
+        "name":  "CFFFP_IKEA_Mola_Roupa.gcode",
+        "format":  "GCODE",
+        "size":  "3,5 MB",
+        "type":  "file",
+        "url":  "./files/CFFFP_IKEA_Mola_Roupa.gcode"
+    }
+]
