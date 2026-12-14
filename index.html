@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d12;color:#f4f5f7;font-family:Arial,sans-serif}
+header{padding:42px 7%;background:linear-gradient(120deg,#171d2b,#10131c)}
+h1{font-size:38px;margin:0 0 10px}
+header p{color:#aab2c2;margin:0}
+main{max-width:1200px;margin:auto;padding:30px 6%}
+input{width:100%;padding:15px;border:1px solid #303747;border-radius:12px;background:#151a24;color:white;font-size:16px;margin-bottom:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:#151a24;border:1px solid #293142;border-radius:15px;overflow:hidden}
+.preview{height:150px;background:#202838;display:grid;place-items:center;font-size:42px;color:#91a7d8}
+.preview img{width:100%;height:100%;object-fit:cover}
+.info{padding:16px}
+.name{font-weight:bold;overflow-wrap:anywhere}
+.meta{color:#9ba5b6;font-size:13px;margin:9px 0 15px}
+a{display:inline-block;background:#5278e8;color:white;text-decoration:none;padding:10px 15px;border-radius:9px;font-size:14px}
+#status{color:#aab2c2;margin:18px 0}
+footer{text-align:center;color:#737e90;padding:35px}
+</style>
+</head>
+<body>
+<header>
+<h1>History 3D</h1>
+<p>O arquivo dos meus projetos 3D</p>
+</header>
+<main>
+<input id="search" placeholder="Pesquisar ficheiros..." />
+<div id="status">A carregar projetos...</div>
+<div class="grid" id="gallery"></div>
+</main>
+<footer>History 3D · Galeria de projetos</footer>
+<script>
+let files=[];
+const gallery=document.getElementById('gallery');
+const status=document.getElementById('status');
+
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const filtered=files.filter(f=>f.name.toLowerCase().includes(q));
+ gallery.innerHTML='';
+ filtered.forEach(f=>{
+  const card=document.createElement('article');
+  card.className='card';
+  const preview=document.createElement('div');
+  preview.className='preview';
+  if(f.type==='image'){
+   const img=document.createElement('img');
+   img.src=f.url;img.alt=f.name;preview.appendChild(img);
+  }else preview.textContent='📦';
+  const info=document.createElement('div');info.className='info';
+  const name=document.createElement('div');name.className='name';name.textContent=f.name;
+  const meta=document.createElement('div');meta.className='meta';
+  meta.textContent=(f.format||'Ficheiro')+' · '+(f.size||'');
+  const link=document.createElement('a');link.href=f.url;link.download=f.name;link.textContent='Descarregar';
+  info.append(name,meta,link);card.append(preview,info);gallery.appendChild(card);
+ });
+ status.textContent=filtered.length+' ficheiro(s)';
+}
+document.getElementById('search').addEventListener('input',render);
+fetch('./files.json')
+.then(r=>{if(!r.ok)throw Error();return r.json()})
+.then(data=>{files=data;render()})
+.catch(()=>{status.textContent='Ainda não existem ficheiros publicados.'});
+</script>
+</body>
+</html>
