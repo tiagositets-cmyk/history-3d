@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History 3D — Administração</title>
+<style>
+body{margin:0;background:#0b0d12;color:white;font-family:Arial;padding:35px 20px}
+main{max-width:600px;margin:50px auto;background:#171d29;padding:28px;border-radius:18px}
+h1{margin-top:0}
+input,button{width:100%;padding:14px;margin:10px 0;box-sizing:border-box;border-radius:9px;font-size:16px}
+input{background:#0d121b;color:white;border:1px solid #39465c}
+button{background:#5278e8;color:white;border:0;font-weight:bold;cursor:pointer}
+#status{color:#aab8d0;white-space:pre-wrap}
+a{color:#91b0ff}
+</style>
+</head>
+<body>
+<main>
+<h1>History 3D</h1>
+<p>Administração de ficheiros</p>
+
+<label>PIN de administração</label>
+<input id="pin" type="password" inputmode="numeric" placeholder="PIN">
+
+<label>Escolher ficheiros</label>
+<input id="files" type="file" multiple>
+
+<button id="send">Enviar para a cloud</button>
+<p id="status">Pronto para carregar ficheiros.</p>
+<p><a href="/">Voltar à galeria pública</a></p>
+</main>
+
+<script>
+const statusBox=document.getElementById("status");
+const button=document.getElementById("send");
+
+button.addEventListener("click",async()=>{
+ const pin=document.getElementById("pin").value;
+ const files=[...document.getElementById("files").files];
+
+ if(pin!=="5555"){
+  statusBox.textContent="PIN incorreto.";
+  return;
+ }
+ if(!files.length){
+  statusBox.textContent="Escolhe pelo menos um ficheiro.";
+  return;
+ }
+
+ button.disabled=true;
+
+ try{
+  for(const file of files){
+   statusBox.textContent="A preparar: "+file.name;
+
+   const contentType=file.type||"application/octet-stream";
+
+   const response=await fetch("/api/upload",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+     pin,
+     name:file.name,
+     contentType
+    })
+   });
+
+   const data=await response.json();
+
+   if(!response.ok) throw new Error(data.error||"Erro ao preparar upload.");
+
+   statusBox.textContent="A enviar: "+file.name;
+
+   const uploaded=await fetch(data.url,{
+    method:"PUT",
+    headers:{"Content-Type":contentType},
+    body:file
+   });
+
+   if(!uploaded.ok) throw new Error("Falha no envio de "+file.name);
+  }
+
+  statusBox.textContent="Todos os ficheiros foram enviados para a cloud!";
+  document.getElementById("files").value="";
+ }catch(error){
+  statusBox.textContent="Erro: "+error.message;
+ }finally{
+  button.disabled=false;
+ }
+});
+</script>
+</body>
+</html>
