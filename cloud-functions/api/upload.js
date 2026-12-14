@@ -2,7 +2,7 @@
 import { getStore } from "@edgeone/pages-blob";
 import { randomUUID } from "node:crypto";
 
-const PIN = "Tiago2015";
+const PIN = "2615";
 
 export async function onRequestPost({ request }) {
   try {
